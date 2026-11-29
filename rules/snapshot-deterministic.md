@@ -27,12 +27,15 @@ test('creates audit log', () => {
 
 ```javascript
 // Option 1: Mock Date.now
+afterEach(() => {
+  jest.useRealTimers(); // runs even when the test fails
+});
+
 test('creates audit log', () => {
   jest.useFakeTimers({ now: new Date('2024-01-15T12:00:00Z') });
   const log = createAuditLog('user.login', { userId: 1 });
   expect(log).toMatchSnapshot();
   // Snapshot always has: timestamp: 1705320000000
-  jest.useRealTimers();
 });
 ```
 

@@ -480,6 +480,28 @@ test('prod config', () => {
 });
 ```
 
+### Rule: jest.isolateModules for Per-Test Module State
+
+`jest.isolateModules` creates a sandboxed module registry without affecting other tests.
+
+```javascript
+test('fresh module', () => {
+  jest.isolateModules(() => {
+    jest.doMock('./config', () => ({ debug: true }));
+    const app = require('./app');
+    expect(app.isDebug()).toBe(true);
+  });
+});
+```
+
+`jest.isolateModules` takes a synchronous callback; for ESM or any async work inside the sandbox use `jest.isolateModulesAsync` and `await` it, or the registry is restored before the callback settles.
+
+```javascript
+await jest.isolateModulesAsync(async () => {
+  const mod = await import('./counter');
+});
+```
+
 ---
 
 ## 7. Snapshot Testing
@@ -553,7 +575,7 @@ module.exports = {
 
 ### Rule: Per-File @jest-environment Docblock
 
-Default to `'node'` globally. Use docblock for files that need DOM.
+Default to `'node'` globally. Use docblock for files that need DOM. `jsdom` needs the separate `jest-environment-jsdom` package at Jest's major version (`npm install -D jest-environment-jsdom@30`).
 
 ```javascript
 // jest.config.js
@@ -583,32 +605,10 @@ npx jest --shard=1/4              # split across CI jobs
 
 ### Rule: Get Full Output from Jest Inside an AI Agent
 
-Since Jest 30.3, when an agent environment variable such as `AI_AGENT`, `CLAUDECODE`, `CURSOR_AGENT` or `GEMINI_CLI` is set and the config has no `reporters`, Jest uses an agent reporter: it prints only the files with failures (with their console output) and the summary. Passing files and their `console.log` output do not appear. To see them, pass `--reporters=default` or set `reporters` in the config.
+Since Jest 30.3, when an agent environment variable such as `AI_AGENT`, `CLAUDECODE`, `CURSOR_AGENT` or `GEMINI_CLI` is set and the config has no `reporters`, Jest uses an agent reporter: it prints only the files with failures (with their console output) and the summary. Passing files and their `console.log` output do not appear (a run of one file still prints its console output). To see them, pass `--reporters=default` or set `reporters` in the config.
 
 ```bash
 npx jest --reporters=default   # full per-file output inside an agent shell
-```
-
-### Rule: jest.isolateModules for Per-Test Module State
-
-`jest.isolateModules` creates a sandboxed module registry without affecting other tests.
-
-```javascript
-test('fresh module', () => {
-  jest.isolateModules(() => {
-    jest.doMock('./config', () => ({ debug: true }));
-    const app = require('./app');
-    expect(app.isDebug()).toBe(true);
-  });
-});
-```
-
-`jest.isolateModules` takes a synchronous callback; for ESM or any async work inside the sandbox use `jest.isolateModulesAsync` and `await` it, or the registry is restored before the callback settles.
-
-```javascript
-await jest.isolateModulesAsync(async () => {
-  const mod = await import('./counter');
-});
 ```
 
 ---

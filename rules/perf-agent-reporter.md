@@ -19,15 +19,15 @@ the summary. It does not print passing files or their `console.log` output. An a
 ## Incorrect
 
 ```bash
-# Inside an agent shell: the passing test's console.log output is not printed
-npx jest src/user.test.js
+# Inside an agent shell: passing files and their console.log output are not printed
+npx jest
 ```
 
 ## Correct
 
 ```bash
 # Full per-file output, as in a terminal
-npx jest --reporters=default src/user.test.js
+npx jest --reporters=default
 ```
 
 ```javascript
@@ -46,5 +46,8 @@ module.exports = {
   each printed both files and both logs.
 - `--verbose` does not restore the passing-file lines. It prints the console output of both files,
   but no PASS line and no test names for the passing file.
+- A run of a single test file still prints its console output as it happens, because Jest turns
+  on verbose output for one file; only the PASS line is missing. Checked in
+  `.github/check/claims/agent-reporter.test.cjs`.
 - To keep the short output for the full suite, use `--reporters=default` only on the run where you
   need the passing-file output.

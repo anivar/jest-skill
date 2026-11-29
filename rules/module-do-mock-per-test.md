@@ -58,7 +58,7 @@ test('uses production config', () => {
 | Scope | Entire file | From call site onward |
 | Per-test mocks | No (one factory per file) | Yes |
 | Requires `resetModules` | No | Yes (to clear cached modules) |
-| Has `jest.dontMock()` | `jest.unmock()` | `jest.dontMock()` |
+| Undone by | `jest.unmock()` (hoisted) | `jest.dontMock()` (not hoisted) |
 
 ## Why
 

@@ -47,7 +47,7 @@ test('returns user object', () => {
 // Use toStrictEqual for strict deep comparison (recommended default for objects)
 test('returns exact config', () => {
   const config = { host: 'localhost', port: undefined };
-  expect(config).not.toStrictEqual({ host: 'localhost' }); // FAILS — port is missing
+  expect(config).not.toStrictEqual({ host: 'localhost' }); // PASSES — toStrictEqual sees the undefined port, so they differ
   expect(config).toStrictEqual({ host: 'localhost', port: undefined }); // PASSES
 });
 ```

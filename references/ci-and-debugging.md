@@ -202,11 +202,27 @@ beforeEach(() => {
 ### "Cannot use import statement outside a module"
 
 - A `node_modules` package ships ESM but Jest expects CJS.
-- Fix: add the package to `transformIgnorePatterns` negative lookahead.
+- Fix: let the package through to the transformer **and** give the transformer a project-wide
+  Babel config. The pattern alone fails with the same error, because `babel-jest` without a
+  project config does not compile `import`/`export`, and a `.babelrc` does not apply inside
+  `node_modules` (see `rules/config-transform-node-modules.md`).
 
 ```javascript
-transformIgnorePatterns: ['/node_modules/(?!(esm-package)/)']
+// jest.config.js
+module.exports = {
+  transformIgnorePatterns: ['/node_modules/(?!(esm-package)/)', '\\.pnp\\.[^\\/]+$'],
+};
 ```
+
+```javascript
+// babel.config.js — project-wide, so it applies inside node_modules
+module.exports = {
+  presets: [['@babel/preset-env', { targets: { node: 'current' } }]],
+};
+```
+
+On Node.js 24.9 and later, `NODE_OPTIONS=--experimental-vm-modules npx jest` lets Jest
+`require()` the ES module with no transform, unless its module graph uses top-level `await`.
 
 ### "Async callback was not invoked within the 5000 ms timeout"
 
@@ -230,15 +246,17 @@ transformIgnorePatterns: ['/node_modules/(?!(esm-package)/)']
 - Worker count mismatch (too many workers for CI container).
 - Use `--maxWorkers=2` or `--runInBand` in CI.
 - Race conditions exposed by different execution order.
-- Missing `--forceExit` for open handles.
+- Open handles that a slower CI machine exposes: run `--detectOpenHandles` locally and close
+  them in `afterAll`, rather than adding `--forceExit` to the CI command.
 
 ### Jest hangs after tests complete
 
 ```bash
-npx jest --detectOpenHandles --forceExit
+npx jest --detectOpenHandles
 ```
 
-Common causes:
+It names the handle that keeps the process alive. Close it in `afterAll`; `--forceExit` hides the
+leak and is a last resort. Common causes:
 - Open database connections
 - Running HTTP servers
 - Uncleared intervals/timers
@@ -268,7 +286,7 @@ npx jest --listTests   # verify test discovery isn't scanning too much
 ```
 
 Common fixes:
-- Use `@swc/jest` or `esbuild-jest` instead of `ts-jest` for faster TypeScript transform.
+- Use `@swc/jest` instead of `ts-jest` for a faster TypeScript transform (with `isolatedModules`, `ts-jest` also skips type-checking).
 - Exclude unnecessary directories with `testPathIgnorePatterns`.
 - Use `--shard` to split across CI jobs.
 
