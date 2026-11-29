@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.7
+
+Checked against **jest 30.5.2**, as in 1.2.6; it is still the latest release.
+
+### Corrected — the skill taught something untrue
+
+- **Three `.not.toStrictEqual(...)` lines were marked as failing.** In `rules/matcher-equality-choice.md` and `references/matchers.md` they pass; the comments say so and why.
+- **The "Cannot use import statement outside a module" fix in `references/ci-and-debugging.md` was incomplete.** Adding the package to `transformIgnorePatterns` alone fails with the same error. The fix adds the project-wide `babel.config.js` that `rules/config-transform-node-modules.md` measured, keeps the PnP pattern, and names the Node.js 24.9+ `--experimental-vm-modules` route.
+- **`perf-agent-reporter` said a single-file run hides its console output.** Measured on 30.5.2: with an agent variable set, one file still prints its console output (Jest turns on verbose for one file) and only the PASS line is missing; a run of several files hides both. The rule's examples run the suite, and `.github/check/claims/agent-reporter.test.cjs` checks all of this with `AI_AGENT`, `CLAUDECODE`, `CURSOR_AGENT` and `GEMINI_CLI`.
+- **`config-environment-choice` listed `@jest-environment-jsdom-global` as an environment value.** The table says a value other than `node` or `jsdom` names a package or path, and the rule and `references/configuration.md` say `jsdom` needs `jest-environment-jsdom@30` installed; the error text without it is quoted as Jest 30.5.2 prints it.
+
+### Changed
+
+- `ci-and-debugging.md` no longer offers `--forceExit` as a CI fix or as the hang fix: `--detectOpenHandles` finds the handle and `afterAll` closes it. `esbuild-jest` is dropped from the transform advice.
+- `snapshot-deterministic` restores real timers in `afterEach`, so a failing test does not leave fake timers on.
+- `perf-isolate-modules` is `module-isolate-modules`, in Module Mocking with the other module-registry rules.
+- The `module-do-mock-per-test` table row reads "Undone by", `structure-setup-scope` labels its example wasteful rather than a bug, and the snapshot serializer example uses a local serializer instead of `enzyme-to-json`.
+- The SKILL.md diagram lines up, the zod companion points at zod-skill's testing references, the README describes zod-skill as Zod 4 and Zod 3 and lists agentic-sdlc.
+- `.claude/settings.local.json`, a personal settings file, is removed and ignored.
+
 ## 1.2.6
 
 Checked against **jest 30.5.2**, as in 1.2.5.

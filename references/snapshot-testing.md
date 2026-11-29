@@ -127,7 +127,7 @@ Serializers control how objects are rendered in snapshots.
 ```javascript
 // jest.config.js
 module.exports = {
-  snapshotSerializers: ['enzyme-to-json/serializer'],
+  snapshotSerializers: ['<rootDir>/test/strip-ids-serializer.js'], // a package name works too
 };
 ```
 

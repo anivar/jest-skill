@@ -63,7 +63,9 @@ test('adds numbers', () => {
 |---|---|---|
 | `node` (default) | API routes, CLI tools, utilities, DB logic | `process`, `Buffer`, Node APIs |
 | `jsdom` | React/Vue/DOM components, browser code | `window`, `document`, `navigator` |
-| `@jest-environment-jsdom-global` | Tests that need to modify jsdom options | Configurable jsdom |
+| A package name or path, such as `jest-fixed-jsdom` | A custom environment: jsdom with Node.js fetch globals put back, or one you write | Whatever the environment sets up |
+
+`jsdom` is not built in: since Jest 28 it is the separate `jest-environment-jsdom` package, and `@jest-environment jsdom` fails with "Test environment jest-environment-jsdom cannot be found" until it is installed. Install the version that matches Jest: `npm install -D jest-environment-jsdom@30`. A docblock or `testEnvironment` value that is not `node` or `jsdom` names a package or a file path.
 
 ## Why
 

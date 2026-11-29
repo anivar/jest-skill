@@ -14,7 +14,7 @@ Hooks declared inside a `describe` block only run for tests within that block (a
 ## Incorrect
 
 ```javascript
-// BUG: database cleanup runs for ALL tests, including 'math' tests that don't need it
+// WASTEFUL: database cleanup runs for ALL tests, including 'math' tests that don't need it
 beforeEach(() => {
   db.clear(); // runs before every test in the file
 });

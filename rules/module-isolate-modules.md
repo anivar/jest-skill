@@ -2,7 +2,7 @@
 title: jest.isolateModules for per-test module state
 impact: MEDIUM
 description: jest.isolateModules creates a sandboxed module registry so each test gets a fresh module instance without affecting other tests.
-tags: perf, isolateModules, module-state, sandbox, require, cache
+tags: module, isolateModules, module-state, sandbox, require, cache
 ---
 
 # jest.isolateModules for per-test module state

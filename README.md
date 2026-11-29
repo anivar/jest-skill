@@ -40,10 +40,10 @@ npx skills add https://github.com/anivar/jest-skill
 | 3 | Matcher Usage | 3 | HIGH |
 | 4 | Timer Mocking | 3 | HIGH |
 | 5 | Test Structure | 3 | HIGH |
-| 6 | Module Mocking | 3 | MEDIUM |
+| 6 | Module Mocking | 4 | MEDIUM |
 | 7 | Snapshot Testing | 3 | MEDIUM |
 | 8 | Configuration | 3 | MEDIUM |
-| 9 | Performance & CI | 3 | MEDIUM |
+| 9 | Performance & CI | 2 | MEDIUM |
 
 Each rule file contains:
 - Why it matters
@@ -108,14 +108,15 @@ This Jest skill covers Jest's own API surface — the foundation layer. For fram
 
 | Skill | What it covers | Install |
 |-------|---------------|---------|
-| [zod-skill](https://github.com/anivar/zod-skill) | Zod v4 schema validation, parsing, error handling, type inference | `npx skills add anivar/zod-skill -g` |
+| [zod-skill](https://github.com/anivar/zod-skill) | Zod 4 and Zod 3 schema validation, parsing, error handling, type inference | `npx skills add anivar/zod-skill -g` |
 | [redux-saga-skill](https://github.com/anivar/redux-saga-skill) | Redux-Saga effects, fork model, channels, RTK integration | `npx skills add anivar/redux-saga-skill -g` |
 | [msw-skill](https://github.com/anivar/msw-skill) | MSW 3 API mocking — handlers, responses, GraphQL, v1→v2 and v2→v3 migration | `npx skills add anivar/msw-skill -g` |
 
-### Engineering Analysis Skills
+### Engineering Practice Skills
 
 | Skill | What it covers | Install |
 |-------|---------------|---------|
+| [agentic-sdlc](https://github.com/anivar/agentic-sdlc) | Plans, thin slices, test-first, review and evidence for coding agents, with a guard hook | `npx skills add anivar/agentic-sdlc -g` |
 | [contributor-codebase-analyzer](https://github.com/anivar/contributor-codebase-analyzer) | Deep-dive code analysis, annual reviews, promotion readiness | `npx skills add anivar/contributor-codebase-analyzer -g` |
 
 ## Author

@@ -37,8 +37,8 @@ expect(new Cat('Mimi')).toEqual({ name: 'Mimi' }); // passes (ignores class)
 Deep equality with strict checks: `undefined` properties, sparse arrays, and class types must match.
 
 ```javascript
-expect({ a: 1, b: undefined }).not.toStrictEqual({ a: 1 }); // fails — b is missing
-expect(new Cat('Mimi')).not.toStrictEqual({ name: 'Mimi' }); // fails — different class
+expect({ a: 1, b: undefined }).not.toStrictEqual({ a: 1 }); // passes — the undefined b counts
+expect(new Cat('Mimi')).not.toStrictEqual({ name: 'Mimi' }); // passes — the class differs
 ```
 
 ### Non-enumerable properties

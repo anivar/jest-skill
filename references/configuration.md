@@ -178,6 +178,9 @@ module.exports = {
 };
 ```
 
+`jsdom` needs the separate `jest-environment-jsdom` package, at the same major version as Jest
+(`npm install -D jest-environment-jsdom@30`); Jest has not bundled it since 28.
+
 Per-file override via docblock:
 
 ```javascript
@@ -409,7 +412,7 @@ snapshots already print `{` rather than `Object {`. Set the key only to override
 
 ```javascript
 module.exports = {
-  snapshotSerializers: ['enzyme-to-json/serializer'],
+  snapshotSerializers: ['<rootDir>/test/strip-ids-serializer.js'], // a package name works too
 };
 ```
 

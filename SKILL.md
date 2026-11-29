@@ -14,7 +14,7 @@ compatibility: "JavaScript/TypeScript projects using jest ^30.5.2 (audited again
 metadata:
   author: Anivar Aravind
   author_url: https://anivar.net
-  version: 1.2.6
+  version: 1.2.7
   tags: jest, testing, unit-test, mock, spy, snapshot, matcher, async, timer, ci
 ---
 
@@ -43,7 +43,7 @@ Jest is a JavaScript/TypeScript testing framework for unit tests, integration te
 
 | Priority | Category | Impact | Prefix |
 |----------|----------|--------|--------|
-| 1 | Mock Design | CRITICAL | `mock-` (5 rules) |
+| 1 | Mock Design | CRITICAL | `mock-` |
 | 2 | Async Testing | CRITICAL | `async-` |
 | 3 | Matcher Usage | HIGH | `matcher-` |
 | 4 | Timer Mocking | HIGH | `timer-` |
@@ -92,6 +92,7 @@ Jest is a JavaScript/TypeScript testing framework for unit tests, integration te
 - `module-manual-mock-conventions` — __mocks__ directory conventions
 - `module-esm-unstable-mock` — Use jest.unstable_mockModule for ESM
 - `module-do-mock-per-test` — jest.doMock + resetModules for per-test mocks
+- `module-isolate-modules` — jest.isolateModules for per-test module state
 
 ### 7. Snapshot Testing (MEDIUM)
 
@@ -109,7 +110,6 @@ Jest is a JavaScript/TypeScript testing framework for unit tests, integration te
 
 - `perf-ci-workers` — --runInBand or --maxWorkers for CI
 - `perf-agent-reporter` — Inside an AI agent, pass --reporters=default to see passing files and their console output
-- `perf-isolate-modules` — jest.isolateModules for per-test module state
 
 ## Jest API Quick Reference
 
@@ -167,7 +167,7 @@ This Jest skill covers **Jest's own API surface** — the foundation layer. For 
 | Testing need | Companion skill | What it covers |
 |---|---|---|
 | API mocking (network-level) | **msw** | MSW 3 handlers, `setupServer`, `server.use()` per-test overrides, `HttpResponse.json()`, GraphQL mocking, concurrent test isolation |
-| Zod schema validation | **zod-testing** | `safeParse()` result testing, `z.flattenError()` assertions, `z.toJSONSchema()` snapshot drift, `zod-schema-faker` mock data, property-based testing |
+| Zod schema validation | **zod** (`references/testing.md`), or **zod-testing** for the testing guide alone | `safeParse()` result testing, `z.flattenError()` assertions, `z.toJSONSchema()` snapshot drift, `zod-schema-faker` mock data, property-based testing |
 | Redux-Saga side effects | **redux-saga-testing** | `expectSaga` integration tests, `testSaga` unit tests, providers, reducer integration, cancellation testing |
 
 ### How They Interact
@@ -177,11 +177,11 @@ This Jest skill covers **Jest's own API surface** — the foundation layer. For 
 │              Your Test File                 │
 │                                             │
 │  import { setupServer } from 'msw/node'     │  → msw skill
-│  import { UserSchema } from './schemas'     │  → zod-testing skill
+│  import { UserSchema } from './schemas'     │  → zod skill (testing references)
 │                                             │
 │  describe('UserScreen', () => {             │  ┐
 │    beforeEach(() => { ... })                │  │
-│    afterEach(() => jest.restoreAllMocks())   │  │→ jest skill (this one)
+│    afterEach(() => jest.restoreAllMocks())  │  │→ jest skill (this one)
 │    test('...', async () => {                │  │
 │      await expect(...).resolves.toEqual()   │  │
 │    })                                       │  ┘
