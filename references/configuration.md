@@ -13,7 +13,8 @@ module.exports = defineConfig({
 ```
 
 TypeScript config files use the same helper with an `import`; upstream loads them through a
-`/** @jest-config-loader ts-node */` (or `esbuild-register`) docblock.
+`/** @jest-config-loader ts-node */` (or `esbuild-register`) docblock. `ts-node` 10.9.2 does not work with
+TypeScript 7; use `esbuild-register` there.
 
 Layer a project config over a shared base with `mergeConfig` — relevant to the Projects
 (Monorepo) section below:
@@ -104,6 +105,9 @@ module.exports = {
 When no transformer claims a `.ts`, `.mts` or `.cts` file, Jest 30.5.2 strips the TypeScript
 types with Node itself.
 
+`ts-jest` 29.4.15 needs TypeScript below 7: npm refuses to install it next to TypeScript 7. Keep
+`typescript` at 6 or 5.9 for it, or use `@swc/jest`, which does not need TypeScript.
+
 ### `transformIgnorePatterns`
 
 Patterns to skip transformation. Default: `['/node_modules/', '\\.pnp\\.[^\\/]+$']` — the second
@@ -180,6 +184,10 @@ module.exports = {
 
 `jsdom` needs the separate `jest-environment-jsdom` package, at the same major version as Jest
 (`npm install -D jest-environment-jsdom@30`); Jest has not bundled it since 28.
+
+A test environment is not a security sandbox. `jest-environment-jsdom` sets jsdom's
+`runScripts: 'dangerously'`, so an inline `<script>` that a test appends to the document runs and can
+reach Node.js. Do not load untrusted HTML or JavaScript in a test.
 
 Per-file override via docblock:
 

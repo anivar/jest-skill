@@ -82,7 +82,7 @@ test('suppresses errors', () => {
 afterEach(() => jest.restoreAllMocks());
 // or: jest.config.js → { clearMocks: true, restoreMocks: true }
 
-// CORRECT (scope-bound) — the runtime must support `using`: Node 24.22.1 and 26 run it with the
+// CORRECT (scope-bound) — the runtime must support `using`: Node 24 and 26 run it with the
 // default babel-jest; Node 22 fails with a SyntaxError (lower it with TypeScript >= 5.2 or Babel there)
 test('logs a warning', () => {
   using spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -159,7 +159,7 @@ userService.validateAge(25);
 expect(userService.validateAge).toHaveBeenCalled(); // tautological
 ```
 
-**Decision framework**: Draw a line around your unit under test. Mock everything that crosses that line outward (DB, HTTP, filesystem, clock). Don't mock anything inside it (pure functions, mappers, validators, data structures).
+**Decision framework**: Draw a line around your unit under test. Mock everything that crosses that line outward (DB, HTTP, filesystem, clock). Don't mock anything inside it (pure functions, mappers, validators, data structures). Don't mock token, signature or password checks in tests of access control: an automocked `verify()` never throws, so every token passes.
 
 ```javascript
 // BAD: Over-mocked — proves nothing
@@ -438,6 +438,8 @@ test.each(cases)('$name', ({ input, expected }) => {
 | Scoped (`@scope/pkg`) | `__mocks__/@scope/pkg.js` | Yes |
 | Core Node module (`fs`, `path`) | `<rootDir>/__mocks__/fs.js` | No — `jest.mock('fs')` required; built-ins are not mocked by default |
 
+A package mock in any `__mocks__` folder under `roots` replaces the package in every test, with no `jest.mock()` line, even one written for a user module of the same name. In tests of authentication or signatures, call `jest.unmock('<package>')`.
+
 ### Rule: Use jest.unstable_mockModule for ESM
 
 `jest.mock` "does *not* apply when the resolved file is ESM - `jest.mock` is for CJS targets". For native ESM, use `jest.unstable_mockModule` + dynamic `import()`, and import the `jest` object explicitly — it is not a global in ESM. On Node 24.9+, `automock: true` also generates automocks for ES modules (static `import` and `import()`), and a sibling `__mocks__` file replaces the automock; on Node 22 that fails with `Attempting to import a mock without a factory`. A graph with top-level `await` still needs `jest.unstable_mockModule`.
@@ -575,7 +577,7 @@ module.exports = {
 
 ### Rule: Per-File @jest-environment Docblock
 
-Default to `'node'` globally. Use docblock for files that need DOM. `jsdom` needs the separate `jest-environment-jsdom` package at Jest's major version (`npm install -D jest-environment-jsdom@30`).
+Default to `'node'` globally. Use docblock for files that need DOM. `jsdom` needs the separate `jest-environment-jsdom` package at Jest's major version (`npm install -D jest-environment-jsdom@30`). No environment is a security sandbox: `jsdom` runs inline scripts that a test appends, and they can reach Node.js, so do not load untrusted HTML.
 
 ```javascript
 // jest.config.js
@@ -586,6 +588,16 @@ module.exports = { testEnvironment: 'node' };
  * @jest-environment jsdom
  */
 ```
+
+### Rule: Handle Security Advisories in Jest's Own Dependencies
+
+`npm audit` reports findings in a fresh install of Jest 30.5.2 (`glob`, `minimatch`) and `jest-environment-jsdom` 30.5.2 (`parse5`). Do not run `npm audit fix --force`: it installs jest 30.4.2, which still has findings. A plain `npm audit fix` clears `cross-spawn` in an old lockfile (critical, Windows only). Jest reaches few of the rest, and the rule file says which. If the audit must be clean, override all three on Node.js 20.19 or later, and run the whole suite:
+
+```json
+{ "overrides": { "glob": "^14.0.9", "minimatch": "^11.0.23", "parse5": "^8.1.1" } }
+```
+
+Install before you run. Without a terminal or with `CI` set, `npx jest` downloads and runs the latest Jest when the project has none installed; `npx --no-install jest` fails instead.
 
 ---
 

@@ -14,7 +14,7 @@ compatibility: "JavaScript/TypeScript projects using jest ^30.5.2 (audited again
 metadata:
   author: Anivar Aravind
   author_url: https://anivar.net
-  version: 1.2.7
+  version: 1.3.0
   tags: jest, testing, unit-test, mock, spy, snapshot, matcher, async, timer, ci
 ---
 
@@ -61,7 +61,7 @@ Jest is a JavaScript/TypeScript testing framework for unit tests, integration te
 - `mock-spy-restore` — Always restore jest.spyOn; prefer clearMocks + restoreMocks config
 - `mock-factory-hoisting` — jest.mock factory cannot reference outer variables
 - `mock-partial-require-actual` — Use jest.requireActual for partial module mocking
-- `mock-what-to-mock` — What to mock and what not to mock; mock boundaries
+- `mock-what-to-mock` — What to mock and what not to mock (never security checks); mock boundaries
 
 ### 2. Async Testing (CRITICAL)
 
@@ -89,7 +89,7 @@ Jest is a JavaScript/TypeScript testing framework for unit tests, integration te
 
 ### 6. Module Mocking (MEDIUM)
 
-- `module-manual-mock-conventions` — __mocks__ directory conventions
+- `module-manual-mock-conventions` — __mocks__ directory conventions; a package mock applies to every test
 - `module-esm-unstable-mock` — Use jest.unstable_mockModule for ESM
 - `module-do-mock-per-test` — jest.doMock + resetModules for per-test mocks
 - `module-isolate-modules` — jest.isolateModules for per-test module state
@@ -105,6 +105,7 @@ Jest is a JavaScript/TypeScript testing framework for unit tests, integration te
 - `config-coverage-thresholds` — Set per-directory coverage thresholds
 - `config-transform-node-modules` — Configure transformIgnorePatterns for ESM packages
 - `config-environment-choice` — Per-file @jest-environment docblock over global jsdom
+- `config-dependency-audit` — npm audit findings in Jest's own dependencies; never `npm audit fix --force`
 
 ### 9. Performance & CI (MEDIUM)
 

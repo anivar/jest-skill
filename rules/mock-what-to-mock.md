@@ -72,6 +72,11 @@ jest.mock('./models/User');
 // DON'T MOCK: Standard library functions (unless for determinism)
 // BAD — mocking Array.prototype.filter
 jest.spyOn(Array.prototype, 'filter');
+
+// DON'T MOCK: Token, signature or password checks in tests of access control
+// BAD — verify() reports a bad token by throwing; the automock never throws, so every token passes
+jest.mock('jsonwebtoken');
+// Sign a token with a test key instead, and also test that a forged one is rejected
 ```
 
 ## Decision Framework
@@ -81,7 +86,7 @@ jest.spyOn(Array.prototype, 'filter');
 | Is it an external service (HTTP, DB, queue)? | Mock it | Don't mock |
 | Is it non-deterministic (time, random, UUID)? | Mock it | Don't mock |
 | Does it have side effects (write files, send email)? | Mock it | Don't mock |
-| Is it slow (> 100ms)? | Mock it | Don't mock |
+| Is it slow (> 100ms)? | Mock it, unless it is a security check (password hashes are slow on purpose) | Don't mock |
 | Is it code you own and are testing? | Don't mock | — |
 | Is it a pure function? | Don't mock | — |
 | Is it a data structure or value object? | Don't mock | — |

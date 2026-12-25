@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.0
+
+Checked against **jest 30.5.2**, still the latest release. This release adds the security advisories that affect a Jest install and corrects one security-relevant claim.
+
+### Corrected — the skill taught something untrue
+
+- **A package mock outside the project root was said to be ignored.** `rules/module-manual-mock-conventions.md` marked `src/__mocks__/axios.js` "Jest ignores it". Executed: Jest uses a package mock from any `__mocks__` folder under `roots`, in every test, with no `jest.mock()` line, even when it was written for a user module of the same name. A fake `jsonwebtoken` can replace the real one that way. The rule, `references/module-mocking.md` and `AGENTS.md` now say so and show `jest.unmock()`.
+- **The mocking table sent password hashing to "Mock it"** because it is slow. Security checks are now an exception, with the reason: an automocked `verify()` never throws, so a forged token passes (`rules/mock-what-to-mock.md`, `AGENTS.md`).
+- **The serializer example that prints `Token(...)` stored the token.** It now stores `Token(<hidden>)`.
+- **`@babel/plugin-proposal-explicit-resource-management` is deprecated.** `rules/mock-spy-restore.md` names its replacement, `@babel/plugin-transform-explicit-resource-management`.
+
+### Added
+
+- **`config-dependency-audit`**, a new rule (30 rules). A fresh install of Jest and `jest-environment-jsdom` 30.5.2 has `npm audit` findings in `glob`, `minimatch` and `parse5`, and an old lockfile has a critical one in `cross-spawn`. The rule says which ones a Jest run reaches, why `npm audit fix --force` is wrong (it installs jest 30.4.2, which still has findings), and which overrides give a clean audit. It also covers `npx jest` downloading the latest Jest when none is installed, and the `@parcel/watcher` install script that stops pnpm 11 and later.
+- **What Jest writes to disk.** `references/ci-and-debugging.md` says that Jest runs the code in its cache directory, so a cache must not be shared with untrusted jobs, and that report files store received values. `references/snapshot-testing.md` says that snapshots store real values.
+- **A test environment is not a sandbox** (`rules/config-environment-choice.md`, `references/configuration.md`, `AGENTS.md`): `jest-environment-jsdom` runs inline scripts, and they reach Node.js.
+- `ts-jest` 29.4.15 needs TypeScript below 7, and `ts-node` 10.9.2 does not work with TypeScript 7 (`references/configuration.md`). The ESM-package table names the patched `uuid` and `nanoid` versions.
+
+### Changed
+
+- The Node.js versions that the rules name as measured are now 22.24.0, 24.24.0 and 26.15.1, the current security releases. The `using` and uuid claims were run again on all three, with the same results.
+- `.github/check/claims/security.test.cjs` checks the mock, cache, snapshot, serializer and report claims. The audit, `npx`, pnpm and jsdom claims need the registry or packages outside the harness, and were executed by hand.
+- The harness lockfile moves `cross-spawn` to 7.1.1, which clears one critical and two high advisories. CI uses Bun 1.4.5 and `actions/setup-node` 7.2.0, takes the newest Node.js 26, waits three days before it tests a new Jest release, and audits the lockfile every week.
+
 ## 1.2.7
 
 Checked against **jest 30.5.2**, as in 1.2.6; it is still the latest release.

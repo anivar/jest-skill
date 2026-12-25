@@ -67,6 +67,8 @@ test('adds numbers', () => {
 
 `jsdom` is not built in: since Jest 28 it is the separate `jest-environment-jsdom` package, and `@jest-environment jsdom` fails with "Test environment jest-environment-jsdom cannot be found" until it is installed. Install the version that matches Jest: `npm install -D jest-environment-jsdom@30`. A docblock or `testEnvironment` value that is not `node` or `jsdom` names a package or a file path.
 
+No environment is a security sandbox. `jest-environment-jsdom` turns on jsdom's `runScripts: 'dangerously'`, so an inline `<script>` appended to the document runs, and it can reach Node.js and `process.env` (measured on Jest 30.5.2). Do not load untrusted HTML or JavaScript in a test. For the advisory that `npm audit` reports in this package, see `config-dependency-audit`.
+
 ## Why
 
 - **Performance**: `jsdom` startup adds ~100ms per test file. In a large project with 500 test files where only 100 need DOM, that is 40 seconds of unnecessary overhead.

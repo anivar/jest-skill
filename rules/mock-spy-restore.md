@@ -107,7 +107,7 @@ test('testing something', () => {
 ```
 
 Keep `clearMocks: true` with `restoreMocks: true` as the default. `using` needs a runtime that supports it. With the
-default `babel-jest` on Jest 30.5.2, it runs on Node 24.22.1 and 26.12.1, and fails on Node
-22.23.3 with `SyntaxError: Unexpected identifier 'spy'`. On an older runtime, lower it with
-TypeScript >= 5.2 or `@babel/plugin-proposal-explicit-resource-management`. If you get a warning
+default `babel-jest` on Jest 30.5.2, it runs on Node 24.24.0 and 26.15.1, and fails on Node
+22.24.0 with `SyntaxError: Unexpected identifier 'spy'`. On an older runtime, lower it with
+TypeScript >= 5.2 or `@babel/plugin-transform-explicit-resource-management`. If you get a warning
 that `Symbol.dispose` does not exist, you also need the polyfill documented upstream.

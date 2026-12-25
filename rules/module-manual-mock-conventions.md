@@ -1,7 +1,7 @@
 ---
 title: __mocks__ directory conventions
 impact: MEDIUM
-description: Manual mocks in __mocks__ follow specific directory placement rules. Misplacing the mock file causes Jest to silently ignore it.
+description: Manual mocks in __mocks__ follow specific directory placement rules. A misplaced user-module mock never activates; a package mock in any __mocks__ folder replaces the package in every test.
 tags: module, manual-mock, __mocks__, directory, conventions
 ---
 
@@ -9,15 +9,15 @@ tags: module, manual-mock, __mocks__, directory, conventions
 
 ## Problem
 
-Jest looks for manual mocks in `__mocks__` directories, but the placement rules differ for user modules vs node_modules. Placing the mock in the wrong directory means Jest silently uses the real module, and the mock never activates.
+Jest looks for manual mocks in `__mocks__` directories, but the placement rules differ for user modules vs node_modules. A mock for a user module in the wrong directory never activates, and Jest silently uses the real module. A mock for a package is the opposite: it activates from any `__mocks__` folder under `roots`, for the whole project.
 
 ## Incorrect
 
 ```
-# BUG: Manual mock for node_module placed next to the test file — Jest ignores it
+# CONFUSING: a package mock in src/ looks local, but every test in the project gets it
 src/
 ├── __mocks__/
-│   └── axios.js        ← WRONG: node_module mocks must be adjacent to node_modules
+│   └── axios.js        ← MISPLACED: replaces axios everywhere; keep it adjacent to node_modules
 ├── utils/
 │   ├── __mocks__/
 │   │   └── helpers.js   ← Correct for user module
@@ -52,6 +52,19 @@ project-root/
 | **Core Node module** (`fs`, `path`) | `<rootDir>/__mocks__/fs.js` | No — `jest.mock('fs')` is required; built-ins are not mocked by default |
 
 The two auto-used rows hold when `__mocks__` sits adjacent to `node_modules` — "unless you configured `roots` to point to a folder other than the project root".
+
+## A Package Mock Applies to Every Test
+
+Jest finds a package mock by its path after `__mocks__/`, in any folder under `roots`. So `src/lib/__mocks__/jsonwebtoken.js`, written for your own `src/lib/jsonwebtoken.js`, also replaces the `jsonwebtoken` package in every test, with no `jest.mock()` line to show it (measured on Jest 30.5.2). A test that checks authentication or signatures can then pass against the fake. Ask for the real package there:
+
+```javascript
+jest.unmock('jsonwebtoken'); // the real verify(), whatever __mocks__ folders hold
+
+test('rejects a forged token', () => {
+  const jwt = require('jsonwebtoken');
+  expect(() => jwt.verify('forged.token.value', 'test-key')).toThrow();
+});
+```
 
 ## Manual Mock File Content
 

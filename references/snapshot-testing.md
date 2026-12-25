@@ -105,6 +105,7 @@ npx jest -u --testNamePattern='renders disabled'
 - Stored in `__snapshots__/` directory adjacent to the test file.
 - File extension: `.snap`.
 - Should be committed to version control.
+- Store the real values. Use test values for tokens, passwords and personal data, or a property matcher: `{ token: expect.any(String) }` stores `Any<String>`.
 - Review snapshot diffs carefully in PRs — they represent behavioral changes.
 
 ### New snapshots in CI
@@ -149,7 +150,7 @@ module.exports = {
 // Add inline
 expect.addSnapshotSerializer({
   test: (val) => typeof val === 'string' && val.startsWith('$$'),
-  serialize: (val) => `Token(${val.slice(2)})`,
+  serialize: () => 'Token(<hidden>)', // the value itself stays out of the snapshot file
 });
 ```
 
