@@ -77,6 +77,10 @@ jest.mock('./utils/api');
 
 Place mock at project root adjacent to `node_modules/`. **Auto-activated** — no `jest.mock()` needed, unless you configured `roots` to point somewhere other than the project root. Node **built-in** modules (`fs`, `path`, …) are the exception: they still require an explicit `jest.mock('fs')`.
 
+A package mock in any other `__mocks__` folder under `roots` is used the same way, for every test, even
+one written for a user module with the same name as the package. In tests of authentication or
+signatures, call `jest.unmock('<package>')` to be sure the real code runs.
+
 ```
 project/
 ├── __mocks__/

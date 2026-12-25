@@ -44,8 +44,8 @@ module.exports = {
 The pattern only lets the file through to the transformer; the transformer must also compile
 `import`/`export` to CommonJS. The default `babel-jest` with no project Babel config does not, so
 the test still fails with the same error. A `.babelrc` does not apply to files in `node_modules`
-either; use a project-wide `babel.config.js`. Measured with uuid 14.0.3 on Node.js 22.23.3 and
-26.12.1: only the pattern plus `babel.config.js` passes.
+either; use a project-wide `babel.config.js`. Measured with uuid 14.0.3 on Node.js 22.24.0,
+24.24.0 and 26.15.1: only the pattern plus `babel.config.js` passes.
 
 ```bash
 # Node.js 24.9+: Jest can require() the ES module itself, with no transform
@@ -86,8 +86,8 @@ This means: "ignore node_modules, **except** `package-a` and `package-b`."
 | Package | ESM since |
 |---|---|
 | `chalk` | v5 |
-| `nanoid` | v4 |
-| `uuid` | v12 (v9–v11 also ship CommonJS) |
+| `nanoid` | v4 (use 5.1.16 or later: v4 and earlier v5 releases have open security advisories) |
+| `uuid` | v12 (v9–v11 also ship CommonJS; of those, only 11.1.1 and later have the fix for GHSA-w5hq-g745-h8pq) |
 | `execa` | v6 |
 | `got` | v12 |
 | `p-*` (p-limit, p-queue, etc.) | Various |
@@ -103,7 +103,7 @@ This means: "ignore node_modules, **except** `package-a` and `package-b`."
 // Alternative: map to a CJS build — only for a package that still ships one
 module.exports = {
   moduleNameMapper: {
-    '^uuid$': require.resolve('uuid'), // uuid 9–11: the CJS build; uuid 12+: an ES module, so this does not help
+    '^uuid$': require.resolve('uuid'), // uuid 11.1.1 or later in v11: the CJS build; uuid 12+: an ES module, so this does not help
   },
 };
 ```

@@ -73,6 +73,9 @@ guard("1.2.4", "Jest does not print 'An Async callback was invoked' for an async
 // 1.2.5
 guard("1.2.5", "restoreAllMocks does not restore module-mock implementations", /restoreAllMocks\(\);?\s*\/\/\s*restore spied\/mocked/);
 
+// 1.3.0
+guard("1.3.0", "a package mock outside the project root is used, not ignored", /node_module[^\n]*Jest ignores it/);
+
 // Dates say when something was checked; the skill names the library version instead. Dates in code are data.
 guard(
   "DATE",

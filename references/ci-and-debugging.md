@@ -10,6 +10,10 @@
 
 ## CI Optimization
 
+Install before you run: without a terminal or with `CI` set, `npx jest` downloads and runs the latest
+Jest when the project has none installed. `npx --no-install jest` fails instead. See
+`rules/config-dependency-audit.md`.
+
 ### Worker Configuration
 
 ```bash
@@ -56,7 +60,7 @@ module.exports = {
 Jest caches transformed files and dependency graphs. In CI:
 
 ```bash
-# Cache directory (default: /tmp/jest_*)
+# Cache directory (default: jest_<user id> in the system temp directory)
 npx jest --cacheDirectory=.jest-cache
 
 # Clear cache
@@ -70,11 +74,19 @@ Cache the `.jest-cache` directory in CI for faster subsequent runs:
 
 ```yaml
 # GitHub Actions
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: .jest-cache
     key: jest-${{ runner.os }}-${{ hashFiles('**/jest.config.*') }}
 ```
+
+Jest runs the code it finds in this directory. An edited entry with a matching checksum runs even
+though the source file is unchanged (measured on Jest 30.5.2). So:
+
+- Do not share the directory between trusted jobs and jobs that run untrusted pull requests, for
+  example on a self-hosted runner or a shared volume. Run a release job with `--no-cache`.
+- On a machine with other users, set `cacheDirectory` to a folder that only you can write to. Jest does
+  not check who owns the default one, and its path is predictable.
 
 ### Bail on First Failure
 
@@ -286,7 +298,7 @@ npx jest --listTests   # verify test discovery isn't scanning too much
 ```
 
 Common fixes:
-- Use `@swc/jest` instead of `ts-jest` for a faster TypeScript transform (with `isolatedModules`, `ts-jest` also skips type-checking).
+- Use `@swc/jest` instead of `ts-jest` for a faster TypeScript transform (with `isolatedModules: true` in `tsconfig.json`, `ts-jest` also skips type-checking).
 - Exclude unnecessary directories with `testPathIgnorePatterns`.
 - Use `--shard` to split across CI jobs.
 
@@ -347,3 +359,6 @@ module.exports = {
   env:
     JEST_JUNIT_OUTPUT_DIR: ./reports
 ```
+
+A failure message contains the received values, and the report file stores it, as does
+`--json --outputFile`. Use test credentials, so that an uploaded report cannot hold a real one.
